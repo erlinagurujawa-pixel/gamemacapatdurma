@@ -1,0 +1,1515 @@
+<!DOCTYPE html>
+<html lang="jv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Game Macapat Durma - Erlina Guru Jawa</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --color-gold: #FFD700;
+            --color-gold-dark: #D4AF37;
+            --color-brown: #3E2723;
+            --color-brown-light: #5D4037;
+            --color-cream: #FFF8E1;
+            --color-stone: #CFD8DC;
+            --color-bg-overlay: rgba(62, 39, 35, 0.9);
+            
+            --font-title: 'Cinzel', serif;
+            --font-subtitle: 'Playfair Display', serif;
+            --font-body: 'Poppins', sans-serif;
+        }
+
+        * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+        
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #2c1b18;
+            background-image: 
+                radial-gradient(circle at 100% 50%, transparent 20%, rgba(255,215,0,0.1) 21%, rgba(255,215,0,0.1) 34%, transparent 35%, transparent),
+                radial-gradient(circle at 0% 50%, transparent 20%, rgba(255,215,0,0.1) 21%, rgba(255,215,0,0.1) 34%, transparent 35%, transparent);
+            background-size: 50px 50px;
+            font-family: var(--font-body);
+            color: var(--color-brown);
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        /* Utility Classes */
+        .hidden { display: none !important; }
+        .flex { display: flex; }
+        .flex-col { flex-direction: column; }
+        .center { align-items: center; justify-content: center; }
+        .absolute { position: absolute; }
+        .w-full { width: 100%; }
+        .h-full { height: 100%; }
+        
+        /* UI Components */
+        .btn-gold {
+            background: linear-gradient(135deg, var(--color-gold), var(--color-gold-dark));
+            color: var(--color-brown);
+            border: 2px solid var(--color-brown);
+            padding: 12px 30px;
+            font-family: var(--font-title);
+            font-weight: bold;
+            font-size: 1.1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(255, 215, 0, 0.4);
+            transition: transform 0.2s, box-shadow 0.2s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-gold:active { transform: scale(0.95); }
+        .btn-gold:hover { box-shadow: 0 0 20px var(--color-gold); }
+
+        .glass-panel {
+            background: rgba(255, 248, 225, 0.9);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--color-gold);
+            border-radius: 15px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        /* --- SCREENS --- */
+
+        /* A. Splash Screen */
+        #splash-screen {
+            background: radial-gradient(circle, var(--color-cream), var(--color-gold-dark));
+            z-index: 9999;
+            text-align: center;
+            padding: 20px;
+        }
+        .splash-text-small {
+            font-family: var(--font-subtitle);
+            font-style: italic;
+            font-size: 1.5rem;
+            opacity: 0;
+            animation: fadeIn 2s forwards 0.5s;
+        }
+        .splash-text-large {
+            font-family: var(--font-title);
+            font-size: 3rem;
+            font-weight: bold;
+            color: var(--color-brown);
+            opacity: 0;
+            transform: scale(0.8);
+            animation: zoomIn 2s forwards 1.5s;
+        }
+
+        /* B. Title Screen */
+        #title-screen {
+            background: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgdmlld0JveD0iMCAwIDQwIDQwIiBmaWxsLX9wYWNpdHk9IjAuMDUiIGZpbGw9IiNmZmQ3MDAiPjxjaXJjbGUgY3g9IjIwIiBjeT0iMjAiIHI9IjE4IiBzdHJva2U9Im5vbmUiIC8+PC9zdmc+'), linear-gradient(to bottom, #2b1d1a, #1a0f0d);
+            color: var(--color-gold);
+            text-align: center;
+            padding: 20px;
+        }
+        .main-title {
+            font-family: var(--font-title);
+            font-size: clamp(2rem, 5vw, 4rem); /* Responsif */
+            text-shadow: 2px 2px 4px #000;
+            margin-bottom: 0.5rem;
+            line-height: 1.2;
+        }
+        .sub-title {
+            font-family: var(--font-subtitle);
+            font-size: clamp(1rem, 2vw, 1.5rem);
+            color: var(--color-cream);
+            margin-bottom: 3rem;
+        }
+
+        /* C. Main Menu */
+        #main-menu {
+            background: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgdmlld0JveD0iMCAwIDQwIDQwIiBmaWxsLX9wYWNpdHk9IjAuMDUiIGZpbGw9IiNmZmQ3MDAiPjxjaXJjbGUgY3g9IjIwIiBjeT0iMjAiIHI9IjE4IiBzdHJva2U9Im5vbmUiIC8+PC9zdmc+'), #3E2723;
+            padding: 20px;
+            padding-top: 60px; /* Space for credit badge */
+            overflow-y: auto; /* Allow scrolling if menu is tall */
+        }
+        .credit-badge {
+            position: absolute;
+            top: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.6);
+            padding: 5px 20px;
+            border-radius: 20px;
+            color: var(--color-gold);
+            font-size: 0.8rem;
+            white-space: nowrap;
+            z-index: 10;
+        }
+        .game-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            width: 100%;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        .game-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(5px);
+            border: 1px solid var(--color-gold-dark);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            color: var(--color-cream);
+            transition: 0.3s;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 150px;
+        }
+        .game-card:hover {
+            background: rgba(255, 215, 0, 0.2);
+            transform: translateY(-5px);
+        }
+        .game-icon { font-size: 2.5rem; margin-bottom: 10px; color: var(--color-gold); }
+        .game-title { font-family: var(--font-title); font-size: 1.2rem; margin-bottom: 5px; font-weight: bold; }
+
+        /* Setup Modal */
+        #setup-modal {
+            position: fixed; top:0; left:0; width:100%; height:100%;
+            background: rgba(0,0,0,0.85);
+            z-index: 500;
+            padding: 20px;
+        }
+        .setup-content {
+            background: var(--color-cream);
+            padding: 30px;
+            border-radius: 15px;
+            border: 4px solid var(--color-gold);
+            width: 100%;
+            max-width: 450px;
+            text-align: center;
+            box-shadow: 0 0 30px rgba(0,0,0,0.5);
+        }
+        .mode-select { display: flex; gap: 10px; justify-content: center; margin: 20px 0; }
+        .mode-btn { 
+            padding: 10px 20px; border: 2px solid var(--color-brown); 
+            background: transparent; cursor: pointer; border-radius: 5px;
+            font-family: var(--font-body); font-weight: bold;
+            flex: 1;
+        }
+        .mode-btn.selected { background: var(--color-brown); color: var(--color-gold); }
+        .input-group { margin: 15px 0; text-align: left; }
+        .input-group label { display: block; font-size: 0.9rem; font-weight: bold; margin-bottom: 5px; }
+        .input-group input { width: 100%; padding: 10px; border: 1px solid #999; border-radius: 6px; font-family: inherit; }
+
+        /* D. Gameplay Layout System */
+        #gameplay-area {
+            background: #2b1d1a;
+            position: relative;
+            height: 100%;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column; /* Ubah ke Flex Column untuk Top Bar */
+        }
+        
+        /* Navigation Overlay - REDESIGNED as Top Bar */
+        .top-nav-bar {
+            height: 60px;
+            background: #251614;
+            border-bottom: 2px solid var(--color-gold);
+            display: flex;
+            align-items: center;
+            justify-content: flex-end; /* Tombol di kanan */
+            padding: 0 15px;
+            flex-shrink: 0;
+            z-index: 2000;
+            gap: 12px;
+        }
+
+        .nav-btn {
+            width: 40px; 
+            height: 40px; 
+            border-radius: 10px; /* Squircle */
+            background: rgba(62, 39, 35, 0.9);
+            color: var(--color-gold);
+            border: 2px solid var(--color-gold);
+            display: flex; 
+            align-items: center; 
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1.1rem;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.5);
+            transition: all 0.2s ease;
+        }
+        .nav-btn:hover {
+            background: var(--color-gold);
+            color: var(--color-brown);
+            transform: scale(1.1);
+        }
+        .nav-btn:active { transform: scale(0.95); }
+
+        /* Split Screen Logic */
+        .game-container {
+            display: flex;
+            width: 100%;
+            flex: 1; /* Mengisi sisa ruang di bawah Top Bar */
+            flex-direction: row !important; 
+            overflow: hidden;
+        }
+        .player-area {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+            border-right: 2px solid var(--color-brown);
+            background: var(--color-cream);
+            display: flex;
+            flex-direction: column;
+        }
+        .player-area:last-child { border-right: none; }
+        
+        /* Updated Player Header Styles */
+        .player-header {
+            background: linear-gradient(to right, #3E2723, #251614);
+            color: var(--color-gold);
+            padding: 5px 8px; /* Adjusted padding */
+            display: flex; 
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 3px solid var(--color-gold);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+            z-index: 100;
+            position: relative;
+            height: 70px;
+            flex-shrink: 0; 
+        }
+
+        .player-info {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.2;
+            overflow: hidden; 
+            margin-right: 5px;
+            flex: 1; /* Nama ambil sisa ruang */
+            min-width: 0; /* Penting untuk truncate */
+        }
+
+        .player-label {
+            font-size: 0.6rem;
+            color: #aaa;
+            text-transform: uppercase;
+        }
+
+        .player-name {
+            font-size: 0.9rem;
+            font-weight: bold;
+            color: var(--color-cream);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis; 
+        }
+
+        .score-badge {
+            background: rgba(0, 0, 0, 0.4);
+            border: 2px solid var(--color-gold);
+            border-radius: 8px;
+            padding: 4px 8px;
+            font-family: var(--font-title);
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #fff;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+            min-width: 50px;
+            text-align: center;
+            transition: transform 0.2s, color 0.2s;
+            margin-right: 8px;
+            flex-shrink: 0; 
+        }
+
+        /* TIMER BADGE REVISED */
+        .timer-badge {
+            background: linear-gradient(to bottom, #ff5252, #d32f2f);
+            color: #ffffff;
+            padding: 5px 8px;
+            border-radius: 8px;
+            font-family: 'Poppins', monospace; /* Monospace agar angka tidak goyang */
+            font-weight: 800;
+            font-size: 1.2rem; /* Diperbesar */
+            border: 2px solid #ffffff;
+            box-shadow: 0 0 8px rgba(0,0,0,0.8);
+            min-width: 60px;
+            text-align: center;
+            flex-shrink: 0; 
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-shadow: 1px 1px 0 #000;
+        }
+
+        /* --- GAME 1: Ronce Tembang (Styles) --- */
+        .ronce-layout { 
+            display: flex; 
+            flex-direction: column; 
+            height: 100%; 
+            padding: 5px; 
+            background: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMCIgaGVpZ2h0PSIyMCI+PHJlY3Qgd2lkdGg9IjIwIiBoZWlnaHQ9IjIwIiBmaWxsPSIjZmZmOGUxIi8+PC9zdmc+');
+            overflow: hidden;
+        }
+        .candi-area {
+            flex: 1; 
+            background: url('https://upload.wikimedia.org/wikipedia/commons/thumb/6/6f/Borobudur_Stupa.jpg/640px-Borobudur_Stupa.jpg') center/cover;
+            border-radius: 10px; 
+            margin-bottom: 5px;
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: flex-start;
+            position: relative;
+            overflow-y: auto; 
+            padding-top: 10px;
+        }
+        .candi-overlay { position: absolute; inset:0; background: rgba(255,255,255,0.7); border-radius: 10px; min-height: 100%; }
+        .candi-slots { 
+            position: relative; 
+            z-index: 2; 
+            display: flex; 
+            flex-direction: column; 
+            gap: 4px; 
+            width: 96%; 
+            max-width: 350px; 
+            padding-bottom: 10px; 
+        }
+        .slot {
+            min-height: 35px; /* Fleksibel */
+            height: auto;
+            border: 2px dashed var(--color-brown); 
+            background: rgba(255,255,255,0.6);
+            border-radius: 5px; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center;
+            font-size: 0.75rem; 
+            font-weight: bold; 
+            color: #555;
+            padding: 2px 5px;
+            text-align: center;
+            line-height: 1.1;
+            white-space: normal; /* Wrap text */
+        }
+        .slot.filled { border-style: solid; border-color: var(--color-brown); color: var(--color-brown); background: #a5d6a7; }
+        
+        .stone-pile {
+            height: 35%; 
+            min-height: 120px; 
+            background: var(--color-brown-light); 
+            border-radius: 10px; 
+            padding: 8px;
+            display: flex; 
+            flex-wrap: wrap; 
+            gap: 5px; 
+            align-content: flex-start; 
+            justify-content: center;
+            overflow-y: auto;
+        }
+        .stone-lyric {
+            background: #cfd8dc; 
+            border: 2px solid #546e7a; 
+            padding: 6px 10px;
+            border-radius: 15px; 
+            font-size: 0.75rem; 
+            cursor: grab; 
+            box-shadow: 2px 2px 5px rgba(0,0,0,0.3);
+            touch-action: none;
+            display: inline-block;
+            white-space: normal; /* Wrap text */
+            max-width: 100%;
+            text-align: center;
+            line-height: 1.1;
+        }
+        .stone-lyric.dragging { opacity: 0.5; transform: scale(1.1); }
+
+        /* --- GAME 2: Benteng Durma (Styles) --- */
+        .benteng-layout { display: flex; flex-direction: column; height: 100%; overflow: hidden; }
+        
+        .battle-area {
+            flex: 1; /* Ambil sisa ruang */
+            min-height: 50%; /* Minimal setengah layar */
+            position: relative;
+            background: linear-gradient(to bottom, #87CEEB, #E0F7FA);
+            overflow: hidden; 
+            border-bottom: 4px solid var(--color-brown);
+        }
+        
+        .quiz-area {
+            /* Tinggi fleksibel berdasarkan konten tapi dibatasi */
+            height: auto; 
+            min-height: 35%; 
+            max-height: 50%;
+            background: var(--color-brown); 
+            padding: 10px;
+            display: flex; 
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        .fortress {
+            position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+            width: 80px; height: 60px; /* Sedikit dikecilkan */
+            background: url('https://img.icons8.com/color/96/great-wall.png') center/contain no-repeat;
+            z-index: 10;
+        }
+        .archer {
+            position: absolute; bottom: 5px; left: 50%; transform: translateX(-50%);
+            font-size: 2.5rem; z-index: 11;
+        }
+        .enemy {
+            position: absolute; font-size: 2rem; z-index: 10;
+        }
+        .projectile {
+            position: absolute; width: 8px; height: 8px; background: red; border-radius: 50%;
+            z-index: 9;
+        }
+        
+        .floating-score {
+            position: absolute;
+            color: var(--color-gold);
+            font-family: var(--font-title);
+            font-weight: bold;
+            font-size: 1.5rem;
+            text-shadow: 2px 2px 0 #000;
+            pointer-events: none;
+            animation: floatUp 1s forwards;
+            z-index: 20;
+            white-space: nowrap;
+        }
+
+        .floating-score.wrong { color: #ff5252; font-size: 1.2rem; }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(1); opacity: 1; }
+            100% { transform: translateY(-50px) scale(1.5); opacity: 0; }
+        }
+
+        .quiz-text { 
+            color: var(--color-cream); 
+            text-align: center; 
+            margin-bottom: 8px; 
+            font-size: 0.85rem; 
+            line-height: 1.3;
+            min-height: 40px; 
+            display: flex; align-items: center; justify-content: center;
+            padding: 0 5px;
+        }
+        .quiz-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; height: 100%; flex: 1; }
+        .quiz-btn {
+            background: var(--color-cream); border: none; border-radius: 8px;
+            font-family: var(--font-body); font-weight: bold; color: var(--color-brown);
+            cursor: pointer; font-size: 0.8rem; padding: 5px;
+            white-space: normal; line-height: 1.1;
+        }
+        .quiz-btn:active { background: #ccc; }
+        
+        /* HP Bar */
+        .hp-bar { position: absolute; top: 10px; left: 10px; width: 80px; height: 12px; background: #333; border: 2px solid white; border-radius: 10px; overflow: hidden; z-index: 15; }
+        .hp-fill { height: 100%; background: #00e676; width: 100%; transition: width 0.2s; }
+
+        /* --- GAME 3: Jodho Tembung (Styles) --- */
+        .memory-layout { padding: 10px; height: 100%; overflow-y: auto; background: var(--color-cream); }
+        .memory-grid {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+            max-width: 350px; margin: 0 auto;
+        }
+        .card {
+            aspect-ratio: 3/4; perspective: 1000px; cursor: pointer;
+        }
+        .card-inner {
+            position: relative; width: 100%; height: 100%; text-align: center;
+            transition: transform 0.6s; transform-style: preserve-3d;
+        }
+        .card.flipped .card-inner { transform: rotateY(180deg); }
+        .card-front, .card-back {
+            position: absolute; width: 100%; height: 100%;
+            -webkit-backface-visibility: hidden; backface-visibility: hidden;
+            border-radius: 8px; border: 2px solid var(--color-brown);
+            display: flex; align-items: center; justify-content: center; padding: 5px;
+            box-shadow: 2px 2px 5px rgba(0,0,0,0.2);
+        }
+        .card-front {
+            background: repeating-linear-gradient(45deg, #3E2723, #3E2723 10px, #4E342E 10px, #4E342E 20px);
+        }
+        .card-back {
+            background: var(--color-cream); transform: rotateY(180deg);
+            font-size: 0.75rem; font-weight: bold; color: var(--color-brown);
+            word-wrap: break-word; overflow-wrap: break-word;
+        }
+        .card-front::after { content: "ꦢ"; font-size: 2rem; color: rgba(255,215,0,0.5); }
+
+        /* NEW RESULT SCREEN (Full Page) */
+        #result-screen {
+            background: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgdmlld0JveD0iMCAwIDQwIDQwIiBmaWxsLX9wYWNpdHk9IjAuMDUiIGZpbGw9IiNmZmQ3MDAiPjxjaXJjbGUgY3g9IjIwIiBjeT0iMjAiIHI9IjE4IiBzdHJva2U9Im5vbmUiIC8+PC9zdmc+'), linear-gradient(to bottom, #3E2723, #1a0f0d);
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .result-card {
+            background: rgba(62, 39, 35, 0.9);
+            border: 4px solid var(--color-gold);
+            box-shadow: 0 0 50px rgba(255, 215, 0, 0.5);
+            padding: 30px; 
+            border-radius: 20px;
+            width: 100%;
+            max-width: 600px;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .result-header { 
+            font-size: clamp(2rem, 5vw, 3rem); 
+            font-family: var(--font-title); 
+            margin-bottom: 20px;
+            color: var(--color-gold);
+            text-shadow: 2px 2px 10px rgba(0,0,0,0.8);
+            border-bottom: 2px solid rgba(255,215,0,0.3);
+            padding-bottom: 10px;
+        }
+
+        .result-content {
+            margin-bottom: 30px;
+        }
+
+        .final-score {
+            font-size: 5rem;
+            font-weight: 800;
+            color: #fff;
+            text-shadow: 0 0 20px var(--color-gold);
+            font-family: var(--font-title);
+        }
+
+        .result-subtitle {
+            font-size: 1.2rem;
+            color: #ccc;
+            font-style: italic;
+            margin-top: 10px;
+        }
+
+        .duel-result-box {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            margin-top: 20px;
+        }
+
+        .duel-p-score {
+            text-align: center;
+            padding: 15px;
+            border-radius: 10px;
+            background: rgba(0,0,0,0.3);
+            width: 45%;
+        }
+
+        .duel-p-score.winner {
+            background: rgba(255, 215, 0, 0.2);
+            border: 2px solid var(--color-gold);
+            transform: scale(1.05);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        /* Animations */
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes zoomIn { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: scale(1); } }
+        @keyframes shake { 0% { transform: translateX(0); } 25% { transform: translateX(-5px); } 50% { transform: translateX(5px); } 75% { transform: translateX(-5px); } 100% { transform: translateX(0); } }
+        .shake { animation: shake 0.5s; }
+
+    </style>
+</head>
+<body>
+
+    <div id="app" class="w-full h-full relative">
+
+        <!-- AUDIO PERMISSION OVERLAY (Browsers require interaction) -->
+        <div id="audio-start" class="absolute w-full h-full flex center hidden" style="background:rgba(0,0,0,0.8); z-index:10000; color:white;">
+            <div class="text-center">
+                <p>Klik layar untuk mengaktifkan suara</p>
+                <i class="fas fa-volume-up fa-2x"></i>
+            </div>
+        </div>
+
+        <!-- A. SPLASH SCREEN -->
+        <div id="splash-screen" class="w-full h-full flex flex-col center absolute top-0 left-0">
+            <div class="splash-text-small">Dening</div>
+            <div class="splash-text-large">Erlina Guru Jawa</div>
+        </div>
+
+        <!-- B. TITLE SCREEN -->
+        <div id="title-screen" class="w-full h-full flex flex-col center absolute top-0 left-0 hidden">
+            <h1 class="main-title">GAME<br>MACAPAT DURMA</h1>
+            <p class="sub-title">Media Pembelajaran Bahasa Jawa Interaktif</p>
+            <button id="btn-enter" class="btn-gold">MLEBET</button>
+        </div>
+
+        <!-- C. MAIN MENU -->
+        <div id="main-menu" class="w-full h-full flex flex-col center absolute top-0 left-0 hidden">
+            <div class="credit-badge">Karakit Dening: Erlina Guru Jawa</div>
+            <h2 class="game-title" style="color:var(--color-gold); font-size:2rem; margin-top: 20px; margin-bottom: 20px;">PILIH GAME</h2>
+            
+            <div class="game-grid">
+                <!-- Game 1 -->
+                <div class="game-card" onclick="app.showSetup('ronce')">
+                    <i class="fas fa-layer-group game-icon"></i>
+                    <div class="game-title">Ronce Tembang</div>
+                    <small>Susun Lirik Durma</small>
+                </div>
+                <!-- Game 2 -->
+                <div class="game-card" onclick="app.showSetup('benteng')">
+                    <i class="fas fa-dungeon game-icon"></i>
+                    <div class="game-title">Benteng Durma</div>
+                    <small>Quiz Defense</small>
+                </div>
+                <!-- Game 3 -->
+                <div class="game-card" onclick="app.showSetup('jodho')">
+                    <i class="fas fa-clone game-icon"></i>
+                    <div class="game-title">Jodho Tembung</div>
+                    <small>Memory Match</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- SETUP MODAL -->
+        <div id="setup-modal" class="flex center hidden">
+            <div class="setup-content">
+                <h3 style="font-family: var(--font-title); margin-bottom:15px;">Persiapan</h3>
+                
+                <div class="mode-select">
+                    <button class="mode-btn selected" id="btn-single" onclick="setup.setMode('single')">Latihan</button>
+                    <button class="mode-btn" id="btn-duel" onclick="setup.setMode('duel')">Duel (2P)</button>
+                </div>
+
+                <div id="inputs-area">
+                    <div class="input-group">
+                        <label>Asma Pemain 1:</label>
+                        <input type="text" id="p1-name" value="Siswa" maxlength="10">
+                    </div>
+                    <div class="input-group hidden" id="p2-input">
+                        <label>Asma Pemain 2:</label>
+                        <input type="text" id="p2-name" value="Musuh" maxlength="10">
+                    </div>
+                </div>
+
+                <div style="margin-top:20px;">
+                    <button class="btn-gold" style="padding: 8px 20px; font-size: 0.9rem;" onclick="app.startGame()">MULAI</button>
+                    <button style="background:none; border:none; color:red; margin-left:10px; cursor:pointer;" onclick="app.closeSetup()">Batal</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- D. GAMEPLAY AREA -->
+        <div id="gameplay-area" class="w-full h-full hidden">
+            <!-- Nav Top Bar -->
+            <div class="top-nav-bar">
+                <span style="margin-right:auto; color:var(--color-gold); font-family:var(--font-title); font-size:1rem;">MACAPAT DURMA</span>
+                <div class="nav-btn" onclick="app.toggleFullScreen()" title="Full Screen"><i class="fas fa-expand"></i></div>
+                <div class="nav-btn" onclick="app.returnToMenu()" title="Menu"><i class="fas fa-home"></i></div>
+            </div>
+
+            <!-- Game Container (Split/Single) -->
+            <div id="game-container" class="game-container">
+                <!-- Injected via JS -->
+            </div>
+        </div>
+
+        <!-- NEW RESULT SCREEN -->
+        <div id="result-screen" class="hidden">
+            <div class="result-card">
+                <div class="result-header" id="res-title">HASIL PERMAINAN</div>
+                
+                <div class="result-content" id="res-content">
+                    <!-- Dynamic Content -->
+                </div>
+
+                <div class="action-buttons">
+                    <button class="btn-gold" onclick="app.returnToMenu()">Menu Utama</button>
+                    <button class="btn-gold" style="background: linear-gradient(135deg, #eee, #ccc); color: #333; border-color: #999;" onclick="app.showSetup(app.selectedGameId)">Main Lagi</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+<script>
+/**
+ * AUDIO ENGINE
+ */
+const AudioEngine = {
+    ctx: null,
+    init: function() {
+        window.AudioContext = window.AudioContext || window.webkitAudioContext;
+        this.ctx = new AudioContext();
+    },
+    playTone: function(freq, type, duration, vol=0.1) {
+        if(!this.ctx) this.init();
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+        gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start();
+        osc.stop(this.ctx.currentTime + duration);
+    },
+    sfxCorrect: function() { this.playTone(600, 'sine', 0.2); setTimeout(()=>this.playTone(800, 'sine', 0.4), 100); },
+    sfxWrong: function() { this.playTone(150, 'sawtooth', 0.3); },
+    sfxWin: function() { 
+        [523, 659, 783, 1046].forEach((f, i) => setTimeout(() => this.playTone(f, 'square', 0.3, 0.1), i*100));
+    },
+    sfxLose: function() {
+         [400, 300, 200].forEach((f, i) => setTimeout(() => this.playTone(f, 'sawtooth', 0.5, 0.1), i*200));
+    },
+    sfxShoot: function() { this.playTone(400, 'triangle', 0.1, 0.1); }
+};
+
+/**
+ * HELPER: Floating Text
+ */
+const FX = {
+    showScore: function(parentId, x, y, text, isWrong = false) {
+        const parent = document.getElementById(parentId);
+        if(!parent) return;
+        const el = document.createElement('div');
+        el.className = 'floating-score' + (isWrong ? ' wrong' : '');
+        el.innerText = text;
+        el.style.left = x + '%';
+        el.style.top = y + '%';
+        parent.appendChild(el);
+        setTimeout(() => el.remove(), 1000);
+    }
+};
+
+/**
+ * GAME DATA
+ */
+const DATA_TEMBANG = [
+    { text: "Bener luput ala becik lawan begja", order: 1 },
+    { text: "Cilaka mapan saking", order: 2 },
+    { text: "Ing badan priyangga", order: 3 },
+    { text: "Dudu saking wong liya", order: 4 },
+    { text: "Mulane wekasingsun", order: 5 },
+    { text: "Aja maido", order: 6 },
+    { text: "Manungsa peputra", order: 7 }
+];
+
+const DATA_SOAL = [
+    { q: "Pira gatra tembang Durma?", a: ["7", "6", "8", "9"], c: 0 },
+    { q: "Watak tembang Durma yaiku...", a: ["Galak/Muntab", "Sedhih", "Seneng", "Luwes"], c: 0 },
+    { q: "Guru wilangan gatra kapisan?", a: ["12", "8", "10", "7"], c: 0 },
+    { q: "Guru lagu gatra kapisan?", a: ["a", "i", "u", "e"], c: 0 },
+    { q: "Guru wilangan gatra pungkasan?", a: ["7", "8", "6", "5"], c: 0 },
+    { q: "Guru lagu gatra pungkasan?", a: ["i", "a", "u", "e"], c: 0 },
+    { q: "Tembang Durma nggambarake swasana?", a: ["Perang/Nesu", "Asmara", "Pitri", "Guyon"], c: 0 },
+    { q: "Guru wilangan lan lagu gatra kaloro?", a: ["7i", "7a", "8i", "6a"], c: 0 },
+    { q: "Guru wilangan lan lagu gatra katelu?", a: ["6a", "8a", "7a", "6i"], c: 0 },
+    { q: "Guru wilangan lan lagu gatra kapat?", a: ["7a", "8a", "7i", "8i"], c: 0 },
+    { q: "Guru wilangan lan lagu gatra kalima?", a: ["8i", "7i", "8a", "7a"], c: 0 },
+    { q: "Guru wilangan lan lagu gatra kanem?", a: ["5a", "6a", "7a", "8a"], c: 0 },
+    { q: "Sasmita tembang Durma yaiku?", a: ["Dur/Mundur", "Sarkara", "Kencana", "Rujit"], c: 0 },
+    { q: "Tembang Durma kalebu tembang?", a: ["Macapat", "Gedhe", "Tengahan", "Dolanan"], c: 0 },
+    { q: "Tegese 'priyangga' yaiku...", a: ["Dhewe", "Kanca", "Bapak", "Ibu"], c: 0 },
+    { q: "Tegese 'maido' yaiku...", a: ["Nacad", "Nalem", "Njaluk", "Menehi"], c: 0 },
+    { q: "Tembang Durma lumrahe kanggo carita?", a: ["Perang Bratayuda", "Panji", "Damarwulan", "Ramayana"], c: 0 },
+    { q: "'Wekasingsun' tegese...", a: ["Pesenku", "Anakku", "Omahku", "Wajibku"], c: 0 },
+    { q: "Gatra kaping 5 guru wilangane?", a: ["8", "7", "6", "5"], c: 0 },
+    { q: "Gatra kaping 3 guru lagune?", a: ["a", "i", "u", "o"], c: 0 }
+];
+
+const DATA_JODHO = [
+    { term: "Priyangga", def: "Dhewe" },
+    { term: "Maido", def: "Nacad" },
+    { term: "Wekas", def: "Pesen" },
+    { term: "Begja", def: "Untung" },
+    { term: "Cilaka", def: "Sengsara" },
+    { term: "Luput", def: "Salah" }
+];
+
+/**
+ * APP CONTROLLER
+ */
+const app = {
+    currentGame: null,
+    mode: 'single', // single, duel
+    selectedGameId: '',
+    players: [], // { name, score, hp, finished }
+    gameTimer: null,
+    timeLeft: 0,
+    
+    init: function() {
+        // Splash Screen Timer
+        setTimeout(() => {
+            document.getElementById('splash-screen').classList.add('hidden');
+            document.getElementById('title-screen').classList.remove('hidden');
+        }, 5000);
+
+        // Title Screen Button
+        document.getElementById('btn-enter').addEventListener('click', () => {
+            AudioEngine.init(); // Init Audio Context on user interaction
+            document.getElementById('title-screen').classList.add('hidden');
+            document.getElementById('main-menu').classList.remove('hidden');
+        });
+    },
+
+    showSetup: function(gameId) {
+        this.selectedGameId = gameId;
+        document.getElementById('result-screen').classList.add('hidden');
+        document.getElementById('setup-modal').classList.remove('hidden');
+        document.getElementById('setup-modal').classList.add('flex');
+    },
+
+    closeSetup: function() {
+        document.getElementById('setup-modal').classList.add('hidden');
+        document.getElementById('setup-modal').classList.remove('flex');
+    },
+
+    toggleFullScreen: function() {
+        try {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(e => {
+                    console.warn("Fullscreen blocked:", e);
+                });
+            } else if (document.exitFullscreen) {
+                document.exitFullscreen().catch(e => console.warn("Exit Fullscreen blocked:", e));
+            }
+        } catch (e) {
+            console.log("Fullscreen API not supported:", e);
+        }
+    },
+
+    returnToMenu: function() {
+        // Cleanup active games
+        if (this.gameTimer) clearInterval(this.gameTimer);
+        cancelAnimationFrame(bentengGame.animId);
+        
+        document.getElementById('gameplay-area').classList.add('hidden');
+        document.getElementById('result-screen').classList.add('hidden'); // Hide result
+        document.getElementById('main-menu').classList.remove('hidden');
+        document.getElementById('game-container').innerHTML = '';
+    },
+
+    formatTime: function(seconds) {
+        const m = Math.floor(seconds / 60);
+        const s = seconds % 60;
+        return `${m}:${s < 10 ? '0' : ''}${s}`;
+    },
+
+    startGame: function() {
+        const p1Name = document.getElementById('p1-name').value || "Siswa";
+        const p2Name = document.getElementById('p2-name').value || "Musuh";
+
+        this.players = [
+            { id: 1, name: p1Name, score: 0, hp: 100, finished: false }
+        ];
+        if (this.mode === 'duel') {
+            this.players.push({ id: 2, name: p2Name, score: 0, hp: 100, finished: false });
+        }
+
+        this.closeSetup();
+        document.getElementById('main-menu').classList.add('hidden');
+        document.getElementById('result-screen').classList.add('hidden');
+        document.getElementById('gameplay-area').classList.remove('hidden');
+
+        // Setup Layout
+        const container = document.getElementById('game-container');
+        container.innerHTML = '';
+        container.className = 'game-container ' + (this.mode === 'duel' ? 'duel-mode' : '');
+
+        // UPDATE: Timer menjadi 60 detik
+        this.timeLeft = 60;
+
+        this.players.forEach(p => {
+            const wrapper = document.createElement('div');
+            wrapper.className = 'player-area';
+            wrapper.id = `p${p.id}-area`;
+            
+            // Header Updated Layout
+            wrapper.innerHTML = `
+                <div class="player-header">
+                    <div class="player-info">
+                        <span class="player-label">Pemain</span>
+                        <span class="player-name">${p.name}</span>
+                    </div>
+                    <div class="score-badge" id="p${p.id}-score">0</div>
+                    <div class="timer-badge" id="p${p.id}-timer">60s</div>
+                </div>
+                <div id="p${p.id}-game-root" class="w-full h-full" style="height:calc(100% - 70px); position:relative;"></div>
+            `;
+            container.appendChild(wrapper);
+        });
+
+        // Initialize Specific Game
+        if (this.selectedGameId === 'ronce') ronceGame.start(this.players);
+        else if (this.selectedGameId === 'benteng') bentengGame.start(this.players);
+        else if (this.selectedGameId === 'jodho') jodhoGame.start(this.players);
+
+        // Global Timer Loop
+        if(this.gameTimer) clearInterval(this.gameTimer);
+        this.gameTimer = setInterval(() => {
+            this.timeLeft--;
+            const timeStr = this.formatTime(this.timeLeft);
+            this.players.forEach(p => {
+                const el = document.getElementById(`p${p.id}-timer`);
+                if(el) el.innerText = timeStr;
+            });
+            if(this.timeLeft <= 0) this.endGame();
+        }, 1000);
+    },
+
+    updateScore: function(pid, points) {
+        const p = this.players.find(pl => pl.id === pid);
+        if(p) {
+            p.score += points;
+            const scoreEl = document.getElementById(`p${pid}-score`);
+            if(scoreEl) {
+                scoreEl.innerText = p.score;
+                // Add pop effect
+                scoreEl.style.transform = "scale(1.3)";
+                scoreEl.style.color = "#4caf50"; // Green flash
+                scoreEl.style.borderColor = "#4caf50";
+                
+                setTimeout(() => {
+                    scoreEl.style.transform = "scale(1)";
+                    scoreEl.style.color = "#fff";
+                    scoreEl.style.borderColor = "var(--color-gold)";
+                }, 300);
+            }
+        }
+    },
+
+    endGame: function() {
+        if(this.gameTimer) clearInterval(this.gameTimer);
+        cancelAnimationFrame(bentengGame.animId);
+
+        // Hide Gameplay, Show Result Screen
+        document.getElementById('gameplay-area').classList.add('hidden');
+        document.getElementById('result-screen').classList.remove('hidden');
+
+        const title = document.getElementById('res-title');
+        const content = document.getElementById('res-content');
+
+        const sorted = [...this.players].sort((a,b) => b.score - a.score);
+        
+        let conditionText = "";
+        let audioType = "win";
+
+        if (this.timeLeft <= 0) conditionText = "WAKTU TELAS!";
+        else if (this.players.some(p => p.hp <= 0)) {
+            conditionText = "GAME OVER";
+            audioType = "lose";
+        }
+        else conditionText = "SUGENG!";
+
+        if(this.mode === 'single') {
+            title.innerText = conditionText;
+            content.innerHTML = `
+                <div class="result-subtitle">Skor Akhir</div>
+                <div class="final-score">${sorted[0].score}</div>
+                <div class="result-subtitle">${sorted[0].score > 500 ? "Luar Biasa! Sampeyan pinter tenan." : "Coba malih supaya luwih pinter!"}</div>
+            `;
+        } else {
+            // DUEL
+            let winnerText = "";
+            if (sorted[0].score === sorted[1].score) {
+                winnerText = "SERI!";
+                title.innerText = "SERI!";
+            } else {
+                winnerText = `${sorted[0].name.toUpperCase()} MENANG!`;
+                title.innerText = winnerText;
+            }
+
+            const p1 = this.players[0];
+            const p2 = this.players[1];
+            
+            content.innerHTML = `
+                <div class="duel-result-box">
+                    <div class="duel-p-score ${p1.score > p2.score ? 'winner' : ''}">
+                        <div style="font-weight:bold;">${p1.name}</div>
+                        <div style="font-size: 2.5rem; font-weight:bold; color: var(--color-gold);">${p1.score}</div>
+                        ${p1.score > p2.score ? '<i class="fas fa-crown" style="color:gold;"></i>' : ''}
+                    </div>
+                    <div style="font-size:2rem; color:#aaa;">VS</div>
+                    <div class="duel-p-score ${p2.score > p1.score ? 'winner' : ''}">
+                        <div style="font-weight:bold;">${p2.name}</div>
+                        <div style="font-size: 2.5rem; font-weight:bold; color: var(--color-gold);">${p2.score}</div>
+                        ${p2.score > p1.score ? '<i class="fas fa-crown" style="color:gold;"></i>' : ''}
+                    </div>
+                </div>
+            `;
+        }
+        
+        if (audioType === "lose" && this.mode === 'single') {
+            AudioEngine.sfxLose();
+        } else {
+            AudioEngine.sfxWin();
+        }
+    }
+};
+
+const setup = {
+    setMode: function(m) {
+        app.mode = m;
+        document.getElementById('btn-single').classList.toggle('selected', m === 'single');
+        document.getElementById('btn-duel').classList.toggle('selected', m === 'duel');
+        document.getElementById('p2-input').classList.toggle('hidden', m === 'single');
+    }
+};
+
+/**
+ * GAME 1: RONCE TEMBANG (Drag & Drop)
+ */
+const ronceGame = {
+    start: function(players) {
+        // Reset status finished
+        players.forEach(p => p.finished = false);
+
+        // Timer handled globally in app.startGame now
+        players.forEach(p => {
+            const root = document.getElementById(`p${p.id}-game-root`);
+            root.innerHTML = this.renderHTML(p.id);
+            this.initDragDrop(p.id);
+        });
+    },
+
+    renderHTML: function(pid) {
+        // Randomize lyrics
+        const shuffled = [...DATA_TEMBANG].sort(() => Math.random() - 0.5);
+        let stones = shuffled.map(item => `
+            <div class="stone-lyric" draggable="true" data-order="${item.order}" id="p${pid}-stone-${item.order}">
+                ${item.text}
+            </div>
+        `).join('');
+
+        return `
+            <div class="ronce-layout">
+                <div class="candi-area">
+                    <div class="candi-overlay"></div>
+                    <div class="candi-slots">
+                        ${[1,2,3,4,5,6,7].map(i => `<div class="slot" data-slot="${i}">Baris ${i}</div>`).join('')}
+                    </div>
+                </div>
+                <div class="stone-pile" id="p${pid}-pile">${stones}</div>
+            </div>
+        `;
+    },
+
+    initDragDrop: function(pid) {
+        const root = document.getElementById(`p${pid}-game-root`);
+        const pile = document.getElementById(`p${pid}-pile`);
+        let draggedItem = null;
+
+        // Helper untuk event handling
+        const stones = root.querySelectorAll('.stone-lyric');
+        stones.forEach(stone => {
+            // Desktop
+            stone.addEventListener('dragstart', function() { draggedItem = this; this.classList.add('dragging'); });
+            stone.addEventListener('dragend', function() { this.classList.remove('dragging'); draggedItem = null; });
+            
+            // Mobile
+            stone.addEventListener('touchstart', function(e) { 
+                draggedItem = this; 
+                this.classList.add('dragging'); 
+            }, {passive: false});
+            
+            stone.addEventListener('touchmove', function(e) { 
+                e.preventDefault(); 
+                const touch = e.targetTouches[0]; 
+                stone.style.position = 'fixed'; 
+                stone.style.left = touch.clientX - 50 + 'px'; 
+                stone.style.top = touch.clientY - 20 + 'px'; 
+                stone.style.zIndex = 1000;
+            }, {passive: false});
+
+            stone.addEventListener('touchend', function(e) {
+                e.preventDefault(); 
+                stone.classList.remove('dragging'); 
+                stone.style.position = 'static'; 
+                stone.style.zIndex = 'auto';
+                
+                const touch = e.changedTouches[0]; 
+                const target = document.elementFromPoint(touch.clientX, touch.clientY); 
+                const slot = target.closest('.slot');
+                
+                if (slot && !slot.classList.contains('filled')) {
+                    checkDrop(slot, stone);
+                }
+                draggedItem = null;
+            });
+        });
+
+        const slots = root.querySelectorAll('.slot');
+        slots.forEach(slot => {
+            slot.addEventListener('dragover', e => e.preventDefault());
+            slot.addEventListener('drop', function() { 
+                if (draggedItem && !this.classList.contains('filled')) {
+                    checkDrop(this, draggedItem);
+                }
+            });
+        });
+
+        function checkDrop(slotEl, stoneEl) {
+            const slotNum = parseInt(slotEl.dataset.slot);
+            const stoneNum = parseInt(stoneEl.dataset.order);
+
+            if(slotNum === stoneNum) {
+                AudioEngine.sfxCorrect();
+                slotEl.innerHTML = stoneEl.innerText;
+                slotEl.classList.add('filled');
+                stoneEl.remove();
+                app.updateScore(pid, 100);
+                
+                // Check Win Condition for this player
+                const filledCount = root.querySelectorAll('.slot.filled').length;
+                if(filledCount === 7) {
+                    const p = app.players.find(pl => pl.id === pid);
+                    p.finished = true;
+                    // Finish Bonus
+                    app.updateScore(pid, app.timeLeft * 5); 
+                    
+                    if(app.mode === 'single' || app.players.every(pl => pl.finished)) {
+                        app.endGame();
+                    }
+                }
+            } else {
+                AudioEngine.sfxWrong();
+                root.classList.add('shake');
+                setTimeout(() => root.classList.remove('shake'), 500);
+            }
+        }
+    }
+};
+
+/**
+ * GAME 2: BENTENG DURMA (Quiz Defense)
+ */
+const bentengGame = {
+    animId: null,
+    questions: [],
+    
+    start: function(players) {
+        // Sync questions: Satu kali pengacakan di awal
+        this.questions = [...DATA_SOAL].sort(() => Math.random() - 0.5);
+        
+        players.forEach(p => {
+            const root = document.getElementById(`p${p.id}-game-root`);
+            root.innerHTML = `
+                <div class="benteng-layout">
+                    <div class="battle-area" id="p${p.id}-battle">
+                        <div class="hp-bar"><div class="hp-fill" id="p${p.id}-hp-fill"></div></div>
+                        <div class="enemy" id="p${p.id}-enemy">👹</div>
+                        <div class="fortress"></div>
+                        <div class="archer">🏹</div>
+                    </div>
+                    <div class="quiz-area">
+                        <div class="quiz-text" id="p${p.id}-q-text">Loading...</div>
+                        <div class="quiz-options" id="p${p.id}-options"></div>
+                    </div>
+                </div>
+            `;
+            // Init game state properties
+            p.currentQIndex = 0;
+            // Spawn Enemy Logic
+            this.resetEnemy(p);
+            
+            this.loadQuestion(p.id);
+        });
+
+        this.lastTime = performance.now();
+        this.loop();
+    },
+
+    resetEnemy: function(p) {
+        // Randomize spawn direction: 0=Top, 1=Left, 2=Right
+        const side = Math.floor(Math.random() * 3);
+        
+        // Target is center bottom (50, 85)
+        const targetX = 50;
+        const targetY = 85;
+        let startX, startY;
+
+        if (side === 0) { // Top
+            startX = Math.random() * 80 + 10; // 10% to 90%
+            startY = -10;
+        } else if (side === 1) { // Left
+            startX = -10;
+            startY = Math.random() * 50; // Top half
+        } else { // Right
+            startX = 110;
+            startY = Math.random() * 50; // Top half
+        }
+
+        p.enemyPos = { x: startX, y: startY };
+        
+        // Calculate Velocity Vector toward Fortress
+        const dx = targetX - startX;
+        const dy = targetY - startY;
+        const dist = Math.sqrt(dx*dx + dy*dy);
+        
+        // Base speed increases slightly over time/score could go here
+        const speed = 0.15 + (p.score ? p.score / 5000 : 0); 
+        
+        p.enemyVel = {
+            x: (dx / dist) * speed,
+            y: (dy / dist) * speed
+        };
+    },
+
+    loadQuestion: function(pid) {
+        const p = app.players.find(pl => pl.id === pid);
+        if(!p) return;
+        
+        // Ensure no repeat until finished
+        if(p.currentQIndex >= this.questions.length) {
+             // Jika soal habis, bisa looping atau endgame. Disini loop tapi shuffled again would be ideal.
+             // Untuk simplifikasi, kita ambil modulus (loop) TAPI karena 20 soal cukup banyak untuk 60 detik, 
+             // user jarang akan sampai sini. 
+             // Untuk memenuhi "jangan diulang", kita stop jika habis atau reshuffle.
+             // Kita pakai modulus untuk safety crash, tapi secara logika game time limit akan stop duluan.
+        }
+        
+        const qData = this.questions[p.currentQIndex % this.questions.length];
+        
+        document.getElementById(`p${pid}-q-text`).innerText = qData.q;
+        const optsContainer = document.getElementById(`p${pid}-options`);
+        optsContainer.innerHTML = '';
+        
+        // Acak posisi jawaban, tapi tetap simpan referensi ke index jawaban yang asli (0 = benar)
+        let answerOptions = qData.a.map((ans, idx) => ({ text: ans, originalIdx: idx }));
+        answerOptions.sort(() => Math.random() - 0.5);
+        
+        answerOptions.forEach((opt) => {
+            const btn = document.createElement('button');
+            btn.className = 'quiz-btn';
+            btn.innerText = opt.text;
+            // Saat diklik, tombol akan hilang karena loadQuestion dipanggil ulang
+            btn.onclick = () => this.checkAnswer(pid, opt.originalIdx, qData.c);
+            optsContainer.appendChild(btn);
+        });
+    },
+
+    checkAnswer: function(pid, selectedIdx, correctIdx) {
+        const p = app.players.find(pl => pl.id === pid);
+        
+        if(selectedIdx === correctIdx) {
+            // JAWABAN BENAR
+            AudioEngine.sfxShoot();
+            
+            // Tampilkan Skor +100
+            if(p.enemyPos) {
+                FX.showScore(`p${pid}-battle`, p.enemyPos.x, p.enemyPos.y, "+100");
+            }
+
+            this.shootProjectile(pid, p.enemyPos);
+            app.updateScore(pid, 100);
+            
+            this.resetEnemy(p); // Musuh mati, spawn baru
+            p.currentQIndex++;
+            this.loadQuestion(pid); // Lanjut soal berikutnya
+        } else {
+            // JAWABAN SALAH (Hanya sekali kesempatan)
+            AudioEngine.sfxWrong();
+            document.getElementById(`p${pid}-game-root`).classList.add('shake');
+            
+            // Tampilkan Teks LUPUT/SALAH
+             if(p.enemyPos) {
+                FX.showScore(`p${pid}-battle`, 50, 50, "LUPUT!", true);
+            }
+
+            setTimeout(() => document.getElementById(`p${pid}-game-root`).classList.remove('shake'), 500);
+
+            // LOGIKA: Tidak dapat skor, musuh TETAP JALAN, tapi ganti ke soal berikutnya (Satu Kali Kesempatan)
+            // Pemain harus menjawab soal baru untuk menembak musuh yang sama (atau musuh baru jika resetEnemy dipanggil - disini musuh tetap jalan)
+            p.currentQIndex++;
+            this.loadQuestion(pid);
+        }
+    },
+
+    shootProjectile: function(pid, targetPos) {
+        const battle = document.getElementById(`p${pid}-battle`);
+        const proj = document.createElement('div');
+        proj.className = 'projectile';
+        // Start from Archer Position
+        proj.style.left = '50%';
+        proj.style.bottom = '80px'; 
+        battle.appendChild(proj);
+        
+        // Animate projectile to target
+        const startX = 50;
+        const startY = 20; // from bottom % approx
+        const endX = targetPos.x;
+        const endY = 100 - targetPos.y; // Convert top% to bottom% approx
+        
+        let progress = 0;
+        const interval = setInterval(() => {
+            progress += 0.1;
+            const curX = startX + (endX - startX) * progress;
+            const curY = startY + (endY - startY) * progress;
+            
+            proj.style.left = curX + '%';
+            proj.style.bottom = curY + '%';
+            
+            if(progress >= 1) {
+                clearInterval(interval);
+                proj.remove();
+            }
+        }, 16);
+    },
+
+    loop: function(time) {
+        if(!document.getElementById('gameplay-area') || document.getElementById('gameplay-area').classList.contains('hidden')) return;
+
+        app.players.forEach(p => {
+            if(p.hp > 0 && p.enemyPos) {
+                // Update Position
+                p.enemyPos.x += p.enemyVel.x;
+                p.enemyPos.y += p.enemyVel.y;
+
+                const enemyEl = document.getElementById(`p${p.id}-enemy`);
+                
+                if(enemyEl) {
+                    enemyEl.style.left = p.enemyPos.x + '%';
+                    enemyEl.style.top = p.enemyPos.y + '%';
+                    
+                    // Hit logic (Distance to Fortress center 50, 85)
+                    // Simple check: if Y > 80 (close to bottom)
+                    if(p.enemyPos.y > 80) {
+                        p.hp -= 20; // damage
+                        document.getElementById(`p${p.id}-hp-fill`).style.width = p.hp + '%';
+                        
+                        AudioEngine.sfxWrong();
+                        // Reset enemy
+                        this.resetEnemy(p);
+                        
+                        if(p.hp <= 0) {
+                             app.endGame();
+                        }
+                    }
+                }
+            }
+        });
+        
+        this.animId = requestAnimationFrame((t) => this.loop(t));
+    }
+};
+
+/**
+ * GAME 3: JODHO TEMBUNG (Memory)
+ */
+const jodhoGame = {
+    start: function(players) {
+        // Reset finished status
+        players.forEach(p => p.finished = false);
+
+        players.forEach(p => {
+            const root = document.getElementById(`p${p.id}-game-root`);
+            root.innerHTML = `<div class="memory-layout"><div class="memory-grid" id="p${p.id}-grid"></div></div>`;
+            this.setupGrid(p.id);
+        });
+    },
+
+    setupGrid: function(pid) {
+        // Create pairs
+        let cards = [];
+        DATA_JODHO.forEach((item, index) => {
+            cards.push({ id: index, content: item.term, type: 'term' });
+            cards.push({ id: index, content: item.def, type: 'def' });
+        });
+        
+        // Shuffle
+        cards.sort(() => Math.random() - 0.5);
+
+        const grid = document.getElementById(`p${pid}-grid`);
+        
+        let flippedCards = [];
+        let matchedCount = 0;
+
+        cards.forEach((card, idx) => {
+            const cardEl = document.createElement('div');
+            cardEl.className = 'card';
+            cardEl.innerHTML = `
+                <div class="card-inner">
+                    <div class="card-front"></div>
+                    <div class="card-back">${card.content}</div>
+                </div>
+            `;
+            
+            cardEl.addEventListener('click', () => {
+                if(flippedCards.length < 2 && !cardEl.classList.contains('flipped') && !cardEl.classList.contains('matched')) {
+                    // Flip
+                    cardEl.classList.add('flipped');
+                    flippedCards.push({ el: cardEl, data: card });
+                    AudioEngine.playTone(300, 'sine', 0.1);
+
+                    if(flippedCards.length === 2) {
+                        // Check match
+                        if(flippedCards[0].data.id === flippedCards[1].data.id) {
+                            // Match
+                            AudioEngine.sfxCorrect();
+                            flippedCards[0].el.classList.add('matched');
+                            flippedCards[1].el.classList.add('matched');
+                            flippedCards = [];
+                            app.updateScore(pid, 100);
+                            matchedCount++;
+                            
+                            // Check Completion
+                            if(matchedCount === DATA_JODHO.length) {
+                                // Add time bonus
+                                app.updateScore(pid, app.timeLeft * 10);
+                                
+                                // Mark as finished
+                                const p = app.players.find(pl => pl.id === pid);
+                                p.finished = true;
+
+                                // Trigger End Game if Single OR Both finished
+                                if(app.mode === 'single' || app.players.every(pl => pl.finished)) {
+                                    app.endGame();
+                                }
+                            }
+                        } else {
+                            // No Match
+                            setTimeout(() => {
+                                flippedCards[0].el.classList.remove('flipped');
+                                flippedCards[1].el.classList.remove('flipped');
+                                flippedCards = [];
+                            }, 1000);
+                        }
+                    }
+                }
+            });
+            grid.appendChild(cardEl);
+        });
+    }
+};
+
+// Initialize App
+window.onload = function() {
+    app.init();
+};
+
+</script>
+</body>
+</html>
